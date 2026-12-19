@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum Stage: Int, Codable, Iterable, CaseIterable{
+enum Stage: Int, Codable, CaseIterable{
     case rejected = -1
     case notApplied = 0
     case applied = 1

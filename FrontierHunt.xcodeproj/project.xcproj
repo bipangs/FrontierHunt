@@ -25,26 +25,8 @@
           ],
         },
       ],
-    }, {
-      "kind": "folder",
-      "path": "FrontierHuntTests",
-      "target-membership": [
-        "FrontierHuntTests",
-      ],
-      "membership-exceptions": [
-        {
-          "target": "FrontierHunt",
-          "inclusions": [
-            "Job.swift",
-          ],
-        }, {
-          "target": "FrontierHuntTests",
-          "exclusions": [
-            "Job.swift",
-          ],
-        },
-      ],
     },
+    { "kind": "folder", "path": "FrontierHuntTests", "target-membership": [ "FrontierHuntTests" ] },
     { "kind": "folder", "path": "FrontierHuntUITests", "target-membership": [ "FrontierHuntUITests" ] },
     {
       "kind": "group",
