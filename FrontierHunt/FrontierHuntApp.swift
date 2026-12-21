@@ -10,16 +10,13 @@ import SwiftData
 
 @main
 struct FrontierHuntApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+    let container: ModelContainer = {
+        let schema = Schema(versionedSchema: SchemaV1.self)
+        let config = ModelConfiguration(schema: schema, cloudKitDatabase: .none)
+        do{
+            return try ModelContainer(for: schema, migrationPlan: FrontierHuntMigrationPlan.self, configurations: config)
+        }catch{
+            fatalError("Couldn't create Model Container: \(error)")
         }
     }()
 
@@ -27,6 +24,6 @@ struct FrontierHuntApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(container)
     }
 }
