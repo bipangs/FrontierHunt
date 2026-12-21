@@ -39,20 +39,11 @@ extension SchemaV1 {
         @Relationship(deleteRule: .cascade, inverse: \ProgressStep.job)
         var steps: [ProgressStep]? = []
         
-        init(company: String, role: String, hardSkills: [String], softSkills: [String], minYearsExperience: Int? = nil, processNotes: String, link: String, cvUsed: String, createdAt: Date, updatedAt: Date, stageRaw: Int, linkTypeRaw: String, step: [ProgressStep]? = nil) {
+        init(company: String="", role: String="", link: String="") {
             self.company = company
             self.role = role
-            self.hardSkills = hardSkills
-            self.softSkills = softSkills
-            self.minYearsExperience = minYearsExperience
-            self.processNotes = processNotes
             self.link = link
-            self.cvUsed = cvUsed
-            self.createdAt = createdAt
-            self.updatedAt = updatedAt
-            self.stageRaw = stageRaw
-            self.linkTypeRaw = linkTypeRaw
-            self.steps = step
+            self.linkTypeRaw = LinkType.detect(from: link).rawValue
         }
         
         var stage: Stage {

@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum Stage: Int, Codable, CaseIterable{
+enum Stage: Int, Codable, CaseIterable, Identifiable{
     case rejected = -1
     case notApplied = 0
     case applied = 1
@@ -21,10 +21,10 @@ enum Stage: Int, Codable, CaseIterable{
         switch self{
         case .rejected: "Rejected"
         case .notApplied: "Not Applied"
-        case .applied: "Rejected"
-        case .test: "Rejected"
-        case .interview: "Rejected"
-        case .accepted: "Rejected"
+        case .applied: "Applied"
+        case .test: "Test"
+        case .interview: "Interview"
+        case .accepted: "Accepted"
         }
     }
     
