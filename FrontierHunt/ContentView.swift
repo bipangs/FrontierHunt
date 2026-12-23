@@ -27,7 +27,7 @@ struct ContentView: View {
                         JobCard(job: job)
                     }
                 }.onDelete(perform: delete)
-            }.navigationTitle("Frontier Hunt").navigationDestination(for: Job.self){ job in JobDetailsView(job: job)
+            }.listStyle(.plain).navigationTitle("Frontier Hunt").navigationDestination(for: Job.self){ job in JobDetailsView(job: job)
             }.toolbar{
                 Button("Add", systemImage: "plus"){
                     showingAdd=true
