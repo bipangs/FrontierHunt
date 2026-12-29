@@ -40,3 +40,27 @@ struct LinkTypeTests{
 //struct JobTests {
 //    let container
 //}
+
+struct PageTextExtractorTests{
+    @Test func scriptTags() {
+        #expect(PageTextExtractor.text(from: "<p>Hello <b>World</b></p>") == "Hello World")
+    }
+    
+    @Test func removesScriptsandStyles(){
+        let html = "<script>var a = 1 </script><style>p{}</style><p>iOS Engineer</p>"
+        #expect(PageTextExtractor.text(from: html) == "iOS Engineer")
+    }
+    
+    @Test func decodesEntities(){
+        #expect(PageTextExtractor.text(from: "R&amp;D&nbsp;team") == "R&D team")
+    }
+    
+    @Test func respectsLimit() {
+        let long = String (repeating: "a", count: 5000)
+        #expect(PageTextExtractor.text(from: long, limit: 100).count <= 100)
+    }
+    
+    @Test func readsTitle() {
+        #expect(PageTextExtractor.text(from: "<title>iOS Engineer at BCA</title>") == "iOS Engineer at BCA")
+    }
+}
