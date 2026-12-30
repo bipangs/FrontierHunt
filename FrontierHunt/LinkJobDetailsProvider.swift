@@ -35,10 +35,15 @@ struct LinkJobDetailsProvider: JobDetailsProvider{
         }
         
         let html = String(decoding: data, as: UTF8.self)
+        return try await details(fromHTML: html, link: trimmed)
+    }
+    
+    
+    func details(fromHTML html: String, link: String) async throws -> JobDetails{
         let title = PageTextExtractor.title(from: html) ?? ""
         let text = PageTextExtractor.text(from: html)
         
-        var details = JobDetails(linkType: LinkType.detect(from: trimmed))
+        var details = JobDetails(linkType: LinkType.detect(from: link))
         
         if details.linkType == .form{
             details.company = title

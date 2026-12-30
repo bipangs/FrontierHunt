@@ -64,3 +64,36 @@ struct PageTextExtractorTests{
         #expect(PageTextExtractor.text(from: "<title>iOS Engineer at BCA</title>") == "iOS Engineer at BCA")
     }
 }
+
+struct StringListTests {
+    @Test func splitAndtrims(){
+        #expect("Swift, SwiftUI, SQL".commaSeparatedList == ["Swift", "SwiftUI", "SQL"])
+    }
+    
+    @Test func dropEmptyParts(){
+        #expect("Swift,, ,".commaSeparatedList == ["Swift"])
+    }
+    
+    @Test func emptyTextGivesEmptyList(){
+        #expect("".commaSeparatedList.isEmpty)
+    }
+}
+
+struct LinkJobDetailsProviderTests {
+    let provider = LinkJobDetailsProvider()
+    
+    @Test func rejectsInvalidLink() async {
+        await #expect(throws: ProviderError.invalidLink){
+            try await provider.details(for: "not a link")
+        }
+    }
+    
+    @Test func formUsesTitleAsCompany() async throws {
+        let html = "<html><head><title>BCA Job Fair Registration</title></head><body><form></form></body></html>"
+        let details = try await provider.details(fromHTML: html, link: "https://forms.gle/abc123")
+        
+        #expect(details.linkType == .form)
+        #expect(details.company == "BCA Job Fair Registration")
+        #expect(details.role.isEmpty)
+    }
+}

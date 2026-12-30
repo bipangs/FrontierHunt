@@ -10,6 +10,9 @@ import SwiftData
 
 struct JobDetailsView: View {
     @Bindable var job: Job
+    @State private var hardSkillsText = ""
+    @State private var softSkillsText = ""
+    
     
     var body: some View {
         Form{
@@ -21,6 +24,18 @@ struct JobDetailsView: View {
                     Link("Open Job Page", destination: url)
                 }
             }
+            
+            Section("Requirements"){
+                TextField("Hard Skills, separated by commas", text: $hardSkillsText, axis: .vertical)
+                TextField("Soft Skills, separated by commas", text: $softSkillsText, axis: .vertical)
+                TextField("Minimum Years of Experience", value: $job.minYearsExperience, format: .number).keyboardType(.numberPad)
+                TextField("Process Notes", text: $job.processNotes, axis: .vertical)
+            }
+            
+            Section("CV"){
+                TextField("Which CV did you send?", text: $job.cvUsed)
+            }
+            
             Section("Stage"){
                 Menu{
                     ForEach(Stage.allCases){
@@ -48,7 +63,12 @@ struct JobDetailsView: View {
             }
         }
         .navigationTitle(job.role.isEmpty ? job.company:job.role)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.inline).onAppear{
+            hardSkillsText = job.hardSkills.joined(separator: ",")
+            softSkillsText = job.softSkills.joined(separator: ",")
+        }.onChange(of: hardSkillsText){_, newValue in job.hardSkills = newValue.commaSeparatedList
+        }.onChange(of: softSkillsText){_, newValue in job.softSkills = newValue.commaSeparatedList
+        }
         
     }
 }

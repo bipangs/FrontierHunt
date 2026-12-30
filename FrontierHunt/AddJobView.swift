@@ -110,8 +110,8 @@ struct AddJobView: View {
     
     private func save(){
         let job = Job(company: company, role: role, link: link)
-        job.hardSkills = list(from: hardSkills)
-        job.softSkills = list(from: softSkills)
+        job.hardSkills = hardSkills.commaSeparatedList
+        job.softSkills = hardSkills.commaSeparatedList
         job.minYearsExperience = minYears
         job.processNotes = ProcessNotes
         context.insert(job)
