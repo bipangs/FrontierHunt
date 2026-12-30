@@ -16,6 +16,7 @@ struct JobDetails{
     var minYearsExperience: Int? = nil
     var processNotes: String = ""
     var linkType: LinkType = .other
+    var resolvedLink: String? = nil
 }
 
 protocol JobDetailsProvider{

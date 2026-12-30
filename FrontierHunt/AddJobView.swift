@@ -107,6 +107,7 @@ struct AddJobView: View {
         
         do{
             let details = try await provider.details(for: link)
+            if let resolved = details.resolvedLink {link = resolved}
             if !details.role.isEmpty {role = details.role}
             if !details.company.isEmpty {company = details.company}
             if !details.hardSkills.isEmpty {hardSkills = details.hardSkills.joined(separator: ",")}

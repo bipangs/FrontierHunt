@@ -89,11 +89,22 @@ struct LinkJobDetailsProviderTests {
     }
     
     @Test func formUsesTitleAsCompany() async throws {
-        let html = "<html><head><title>BCA Job Fair Registration</title></head><body><form></form></body></html>"
-        let details = try await provider.details(fromHTML: html, link: "https://forms.gle/abc123")
-        
+        let details = try await provider.details(
+            fromText: "",
+            title: "BCA Job Fair Registration",
+            link: "https://forms.gle/abc123"
+        )
         #expect(details.linkType == .form)
         #expect(details.company == "BCA Job Fair Registration")
-        #expect(details.role.isEmpty)
+    }
+
+    @Test func shortPageFallsBackToTitle() async throws {
+        let details = try await provider.details(
+            fromText: "Apply now",
+            title: "Astra Graduate Development Program",
+            link: "https://example.com/careers/agdp"
+        )
+        #expect(details.role == "Astra Graduate Development Program")
+        #expect(details.hardSkills.isEmpty)
     }
 }

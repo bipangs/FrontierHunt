@@ -11,10 +11,10 @@ import FoundationModels
 @Generable
 struct ExtractedJob {
     @Guide(description: "The Job title, for example iOS Engineer")
-    var role: String
+    var role: String?
     
     @Guide(description: "The company that is hiring")
-    var company: String
+    var company: String?
     
     @Guide(description: "Technical Skills the job asks for, as short names like Swift or SQL")
     var hardSkills: [String]
@@ -23,10 +23,10 @@ struct ExtractedJob {
     var softSkills: [String]
     
     @Guide(description: "Minimum years of experience required, or 0 if not mentioned, for example Fresh Graduate is 0 years or 1-3 years")
-    var minYearsExperience: Int
+    var minYearsExperience: Int?
     
     @Guide(description: "A one sentence summary of the hiring process, or empty if not mentioned")
-    var processNotes: String
+    var processNotes: String?
     
     
 }
@@ -41,7 +41,7 @@ struct JobExtractor{
                                            You read job postings and pull out the facts. Only use information that appears in the text. Never invent skills, numbers, or company names.
                                            """)
         
-        let response = try await session.respond(to: "Job posting:\n\(pageText)", generating: ExtractedJob.self)
+        let response = try await session.respond(to: "Job posting:\n\(pageText)", generating: ExtractedJob.self, options: GenerationOptions(sampling: .greedy))
         return response.content
     }
 }
