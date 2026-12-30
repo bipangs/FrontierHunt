@@ -11,7 +11,7 @@ import SwiftData
 @main
 struct FrontierHuntApp: App {
     let container: ModelContainer = {
-        let schema = Schema(versionedSchema: SchemaV1.self)
+        let schema = Schema(versionedSchema: SchemaV2.self)
         let config = ModelConfiguration(schema: schema, cloudKitDatabase: .none)
         do{
             return try ModelContainer(for: schema, migrationPlan: FrontierHuntMigrationPlan.self, configurations: config)
