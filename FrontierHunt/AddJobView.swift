@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import VisionKit
 
 struct AddJobView: View {
     @Environment(\.modelContext) private var context
@@ -14,6 +15,7 @@ struct AddJobView: View {
     
     var provider: any JobDetailsProvider = LinkJobDetailsProvider()
     
+    @State private var showingScanner = false
     @State private var link = ""
     @State private var company = ""
     @State private var role = ""
@@ -35,6 +37,11 @@ struct AddJobView: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    if DataScannerViewController.isSupported{
+                        Button("Scan QR Code", systemImage: "qrcode.viewfinder"){
+                            showingScanner=true
+                        }
+                    }
                     Button {
                         Task{await fetchDetails()}
                     } label: {
@@ -78,6 +85,16 @@ struct AddJobView: View {
                 ToolbarItem(placement: .confirmationAction){
                     Button("Save", action: save)
                         .disabled(role.isEmpty && company.isEmpty)
+                }
+            }.sheet(isPresented: $showingScanner){
+                NavigationStack{
+                    QRScannerView { code in
+                        link = code
+                        showingScanner = false
+                        Task { await fetchDetails()}
+                    }.ignoresSafeArea().navigationTitle("Scan QR Code").navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement: .cancellationAction){
+                        Button("Cancel"){showingScanner = false}
+                    }}
                 }
             }
         }
