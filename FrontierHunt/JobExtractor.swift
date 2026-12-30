@@ -41,7 +41,7 @@ struct JobExtractor{
                                            You read job postings and pull out the facts. Only use information that appears in the text. Never invent skills, numbers, or company names.
                                            """)
         
-        let response = try await session.respond(to: "Job posting:\n\(pageText)", generating: ExtractedJob.self, options: GenerationOptions(sampling: .greedy))
+        let response = try await session.respond(to: "Job posting:\n\(pageText)", generating: ExtractedJob.self, options: GenerationOptions(samplingMode: .greedy))
         return response.content
     }
 }

@@ -21,13 +21,13 @@ struct StageTests{
 struct LinkTypeTests{
     @Test(arguments: zip(
         [
-        "https://forms.gle/abc123",
-         "https://docs.google.com/forms/d/e/xyz/viewform",
-         "https://www.linkedin.com/jobs/view/12345",
-         "https://jobs.apple.com/en-us/details/123",
-         "https://career.grab.com/job/456",
-         "https://example.com",
-         "not a link"
+            "https://forms.gle/abc123",
+            "https://docs.google.com/forms/d/e/xyz/viewform",
+            "https://www.linkedin.com/jobs/view/12345",
+            "https://jobs.apple.com/en-us/details/123",
+            "https://career.grab.com/job/456",
+            "https://example.com",
+            "not a link"
         ],
         [LinkType.form, .form, .jobPost, .jobPost, .jobPost, .other, .other]
     ))
@@ -35,11 +35,63 @@ struct LinkTypeTests{
         #expect(LinkType.detect(from: link) == expected)
     }
 }
-//
-//@MainActor
-//struct JobTests {
-//    let container
-//}
+
+@MainActor
+struct JobTests {
+    let container: ModelContainer
+    
+    init() throws {
+        let schema = Schema(versionedSchema: SchemaV2.self)
+        container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        )
+    }
+    
+    @Test func movingStageRecordsAStep() {
+        let job = Job(company: "BCA", role: "iOS Engineer")
+        container.mainContext.insert(job)
+        
+        job.move(to: .applied)
+        job.move(to: .interview, note: "HR call")
+        
+        #expect(job.stage == .interview)
+        #expect(job.steps?.count == 2)
+        #expect(job.sortedSteps.last?.note == "HR call")
+    }
+    
+    @Test func applyNeverOverwritesWithEmptyValues() {
+        let job = Job(company: "BCA", role: "iOS Engineer")
+        container.mainContext.insert(job)
+        
+        job.apply(JobDetails(company: "", role: "Senior iOS Engineer", linkType: .jobPost))
+        
+        #expect(job.company == "BCA")
+        #expect(job.role == "Senior iOS Engineer")
+    }
+    
+    @Test(arguments: Stage.allCases)
+    func stageRoundTrips(stage: Stage) {
+        let job = Job(company: "BCA")
+        container.mainContext.insert(job)
+        job.stage = stage
+        #expect(job.stage == stage)
+    }
+    
+    @Test func deleteCVProfileAlsoCVEntries(){
+        let profile = CVProfile(fullName: "Ivan", headline: "iOS Engineer", summary: "I love coding using swift", skills: ["Swift", "SwiftUI"])
+        profile.entries = [CVEntry(kind: .experience, title: "iOS Engineer", organization: "Apple", startDate: Date(), bulletPoints: ["Making an app"])]
+        
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<CVEntry>())==1)
+        
+        container.mainContext.delete(profile)
+        try container.mainContext.save()
+
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<CVEntry>())==0)
+        
+        
+    }
+}
 
 struct PageTextExtractorTests{
     @Test func scriptTags() {
@@ -97,7 +149,7 @@ struct LinkJobDetailsProviderTests {
         #expect(details.linkType == .form)
         #expect(details.company == "BCA Job Fair Registration")
     }
-
+    
     @Test func shortPageFallsBackToTitle() async throws {
         let details = try await provider.details(
             fromText: "Apply now",
